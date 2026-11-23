@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="100%" height="100%">
+  <defs>
+    <linearGradient id="warmSunset" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFD6A5"/>
+      <stop offset="50%" stop-color="#FFB4A2"/>
+      <stop offset="100%" stop-color="#E5989B"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="600" fill="url(#warmSunset)"/>
+  <!-- Golden Sun -->
+  <circle cx="300" cy="240" r="110" fill="#FFF3B0" opacity="0.85"/>
+  <!-- Couple walking along beach / path -->
+  <path d="M0,450 Q300,420 600,470 L600,600 L0,600 Z" fill="#6D597A"/>
+  <!-- Couple holding hands silhouette -->
+  <circle cx="280" cy="360" r="18" fill="#FFF5F0"/>
+  <path d="M265,385 C265,385 275,445 285,470 L275,470 L260,400 Z" fill="#FFF5F0"/>
+  
+  <circle cx="320" cy="365" r="16" fill="#FFF5F0"/>
+  <path d="M305,390 C305,390 315,445 325,470 L335,470 L330,400 Z" fill="#FFF5F0"/>
+  <!-- Clasping hands -->
+  <path d="M285,410 Q300,425 315,412" stroke="#FFF5F0" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <!-- Flying Birds -->
+  <path d="M160,180 Q175,170 190,180 Q205,170 220,180" fill="none" stroke="#6D597A" stroke-width="3" stroke-linecap="round"/>
+  <path d="M210,140 Q220,132 230,140 Q240,132 250,140" fill="none" stroke="#6D597A" stroke-width="2.5" stroke-linecap="round"/>
+  <text x="300" y="550" font-family="'Hind Siliguri', sans-serif" font-size="22" fill="#FFF5F0" text-anchor="middle" font-weight="600">তোমার মিষ্টি হাসি ও সূর্যাস্ত 🌅</text>
+</svg>

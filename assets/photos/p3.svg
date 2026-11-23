@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="100%" height="100%">
+  <defs>
+    <linearGradient id="cafeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FDE2E4"/>
+      <stop offset="100%" stop-color="#FFCAD4"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="600" fill="url(#cafeGrad)"/>
+  <!-- Cozy Coffee Cups & Table -->
+  <circle cx="300" cy="320" r="180" fill="#FFFDF9" stroke="#E2B4BD" stroke-width="8"/>
+  <!-- Coffee Cup 1 -->
+  <circle cx="240" cy="310" r="55" fill="#B5838D"/>
+  <circle cx="240" cy="310" r="48" fill="#6F4E37"/>
+  <!-- Latte Art Heart 1 -->
+  <path d="M240,295 C230,280 210,290 240,320 C270,290 250,280 240,295 Z" fill="#FFFDF9"/>
+  <!-- Coffee Cup 2 -->
+  <circle cx="360" cy="325" r="50" fill="#9A8C98"/>
+  <circle cx="360" cy="325" r="43" fill="#6F4E37"/>
+  <!-- Latte Art Heart 2 -->
+  <path d="M360,312 C352,298 335,306 360,332 C385,306 368,298 360,312 Z" fill="#FFFDF9"/>
+  <!-- Floral Twig on table -->
+  <path d="M170,420 Q280,450 430,390" fill="none" stroke="#8E9AAF" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="220" cy="425" r="8" fill="#FFB4A2"/>
+  <circle cx="310" cy="430" r="8" fill="#FFB4A2"/>
+  <circle cx="390" cy="405" r="8" fill="#FFB4A2"/>
+  <text x="300" y="555" font-family="'Hind Siliguri', sans-serif" font-size="22" fill="#4A3A3F" text-anchor="middle" font-weight="600">কফি ডেট ও মিষ্টি গল্প ☕</text>
+</svg>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="100%" height="100%">
+  <defs>
+    <linearGradient id="cloudGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#CDB4DB"/>
+      <stop offset="50%" stop-color="#FFC8DD"/>
+      <stop offset="100%" stop-color="#FFAFCC"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="600" fill="url(#cloudGrad)"/>
+  <!-- Mountains -->
+  <polygon points="120,480 300,200 480,480" fill="#B388EB" opacity="0.7"/>
+  <polygon points="260,480 420,240 580,480" fill="#8093F1" opacity="0.6"/>
+  <polygon points="0,520 180,280 380,520" fill="#7209B7" opacity="0.3"/>
+  <!-- Snow Peaks -->
+  <polygon points="300,200 270,250 330,250" fill="#FFFDF9"/>
+  <polygon points="420,240 395,280 445,280" fill="#FFFDF9"/>
+  <!-- Stars / Sparkles -->
+  <circle cx="150" cy="140" r="4" fill="#FFFDF9"/>
+  <circle cx="450" cy="120" r="5" fill="#FFFDF9"/>
+  <circle cx="280" cy="90" r="3" fill="#FFFDF9"/>
+  <!-- Two little figures on hill -->
+  <ellipse cx="300" cy="510" rx="220" ry="60" fill="#4A3A3F"/>
+  <circle cx="290" cy="460" r="14" fill="#FFFDF9"/>
+  <circle cx="315" cy="463" r="13" fill="#FFC8DD"/>
+  <path d="M280,475 L300,510 M310,477 L325,510" stroke="#FFFDF9" stroke-width="4"/>
+  <text x="300" y="565" font-family="'Hind Siliguri', sans-serif" font-size="22" fill="#FFFDF9" text-anchor="middle" font-weight="600">পাহাড় ও মেঘের দেশ 🏔️</text>
+</svg>

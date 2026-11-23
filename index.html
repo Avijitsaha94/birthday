@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>শুভ জন্মদিন নবনিতা (পিউ) 🎂 — Avijit's Surprise</title>
+  <meta name="description" content="নবনিতা রায় পিউ-এর জন্মদিনের জন্য তৈরি একটি মিষ্টি রোমান্টিক সারপ্রাইজ ওয়েবসাইট ❤️">
+  <meta name="theme-color" content="#FFF5F0">
+
+  <!-- OpenGraph / Social Sharing Meta -->
+  <meta property="og:title" content="শুভ জন্মদিন নবনিতা (পিউ) 🎂❤️">
+  <meta property="og:description" content="আমার স্পেশাল মানুষের জন্মদিনের মিষ্টি সারপ্রাইজ 🌸 — অভিজিৎ সাহা">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="assets/photos/couple-mini.svg">
+
+  <!-- Google Fonts: Hind Siliguri, Baloo Da 2, Playfair Display -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- Canvas Confetti CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <!-- HTML2Canvas CDN for Wish Card PNG Download -->
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+</head>
+<body>
+
+  <!-- Floating Particles Canvas (Rose petals & Hearts) -->
+  <canvas id="floating-canvas" aria-hidden="true"></canvas>
+
+  <!-- Audio Control Pill (Fixed Top-Right) -->
+  <button id="audio-control-pill" class="audio-control-pill" aria-label="গান চালু বা বন্ধ করুন">
+    <span id="audio-icon" class="audio-icon">🔊</span>
+    <span id="audio-status-text">মিউজিক চালু</span>
+  </button>
+
+  <!-- ======================================================================
+       1. LOADING SCREEN (Auto 3s Transition)
+       ====================================================================== -->
+  <div id="loading-screen" role="status" aria-live="polite">
+    <div class="loading-heart">💖</div>
+    <div id="loading-screen-text" class="loading-text">আমার সবচেয়ে স্পেশাল মানুষের জন্য...</div>
+    <div class="loading-bar-wrapper">
+      <div class="loading-bar-fill"></div>
+    </div>
+  </div>
+
+  <main>
+    <!-- ====================================================================
+         2. ENVELOPE SECTION
+         ==================================================================== -->
+    <section id="envelope-section" class="section-container" aria-label="চিঠির খাম">
+      <div class="section-badge">✨ একটি মিষ্টি উপহার</div>
+      <h1 class="section-title">তোমার জন্য একটি চিঠি 💌</h1>
+      <p class="section-subtitle">খামটি খুলে দেখে নাও ভেতরে কী অপেক্ষা করছে তোমার জন্য...</p>
+
+      <div id="envelope-wrapper" class="envelope-wrapper" role="button" tabindex="0" aria-label="খামটি খুলতে ট্যাপ করুন">
+        <div class="envelope">
+          <div class="envelope-flap"></div>
+          <div class="wax-seal">💌</div>
+          
+          <div class="envelope-letter-card">
+            <span class="mini-letter-heading">শুভ জন্মদিন পিউ 🎂</span>
+            <span style="font-size: 0.8rem; color: #888; margin-top: 4px;">চিঠিটি পড়তে ট্যাপ করো...</span>
+          </div>
+
+          <div class="envelope-fold-left"></div>
+          <div class="envelope-fold-right"></div>
+          <div class="envelope-pocket"></div>
+        </div>
+
+        <div class="envelope-corner-photo">
+          <img src="assets/photos/couple-mini.svg" alt="অভিজিৎ ও নবনিতা">
+        </div>
+      </div>
+
+      <button id="btn-open-envelope" class="btn-primary" aria-label="খামটি খুলুন">
+        <span>খুলে দেখো 💌</span>
+      </button>
+    </section>
+
+    <!-- ====================================================================
+         3. BIRTHDAY LETTER SECTION (Grapheme-aware Typewriter)
+         ==================================================================== -->
+    <section id="letter-section" class="section-container" aria-label="জন্মদিনের চিঠি">
+      <div class="section-badge">💌 হৃদয়ের অনুভূতি</div>
+      
+      <div class="letter-paper-card">
+        <div class="letter-header-row">
+          <h2 id="letter-title" class="letter-title">শুভ জন্মদিন, আমার পিউ 🎂❤️</h2>
+          <button id="btn-skip-typewriter" class="btn-skip-typewriter" aria-label="পুরো চিঠি একবারে দেখুন">স্কিপ করুন ⏩</button>
+        </div>
+
+        <div id="letter-content" class="letter-content" aria-live="polite">
+          <!-- Typewriter content will appear here -->
+        </div>
+
+        <div class="letter-signature-block">
+          <p id="letter-sign-prefix" class="letter-sign-prefix">চিরকাল তোমারই,</p>
+          <p id="letter-sign-author" class="letter-sign-author">অভিজিৎ</p>
+        </div>
+      </div>
+
+      <div id="letter-next-cta" class="next-section-cta">
+        <button id="btn-letter-next" class="btn-next-step" aria-label="পরের পাতা দেখুন">
+          <span>পরের পাতা ↓</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         4. LOVE DAYS COUNTER (আমরা একসাথে কত দিন...)
+         ==================================================================== -->
+    <section id="counter-section" class="section-container" aria-label="দিন গণনার কাউন্টার">
+      <div class="section-badge">⏳ আমাদের ভালোবাসার সময়</div>
+      <h2 class="section-title">আমরা একসাথে কত দিন... ❤️</h2>
+      <p class="section-subtitle">তোমার সাথে কাটানো প্রতিটি মুহূর্ত আমার জীবনের সেরা উপহার</p>
+
+      <div class="counter-card">
+        <div class="counter-grid">
+          <div class="counter-box">
+            <span id="counter-days" class="counter-num">০০</span>
+            <span class="counter-unit">দিন</span>
+          </div>
+          <div class="counter-box">
+            <span id="counter-hours" class="counter-num">০০</span>
+            <span class="counter-unit">ঘণ্টা</span>
+          </div>
+          <div class="counter-box">
+            <span id="counter-minutes" class="counter-num">০০</span>
+            <span class="counter-unit">মিনিট</span>
+          </div>
+          <div class="counter-box">
+            <span id="counter-seconds" class="counter-num">০০</span>
+            <span class="counter-unit">সেকেন্ড</span>
+          </div>
+        </div>
+        <p class="counter-subnote">"ভালোবাসার কোনো শেষ নেই, এই গণনা চলবে অনন্তকাল..." 🌸</p>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         5. INTERACTIVE BIRTHDAY CAKE & CANDLE
+         ==================================================================== -->
+    <section id="cake-section" class="section-container" aria-label="বার্থডে কেক">
+      <div class="section-badge">🎂 শুভ জন্মদিন পিউ</div>
+      <h2 class="section-title">একটি মিষ্টি উইশ করো পিউ 🕯️✨</h2>
+      <p class="section-subtitle">মোমবাতিতে ফুঁ দাও বা ট্যাপ করে নিভিয়ে তোমার মনের ইচ্ছা উইশ করো...</p>
+
+      <div class="cake-container">
+        <div class="cake-stage">
+          <!-- Candle on top -->
+          <div class="candle-wrapper" title="মোমবাতি নেভাতে ট্যাপ করো">
+            <div id="candle-flame" class="candle-flame"></div>
+            <div class="candle-stick"></div>
+          </div>
+          <!-- 2-Tier Cake -->
+          <div class="cake-top-tier">
+            <div class="cake-icing-drips"></div>
+          </div>
+          <div class="cake-bottom-tier"></div>
+          <div class="cake-plate"></div>
+        </div>
+
+        <button id="btn-blow-candle" class="btn-primary btn-blow-candle" aria-label="মোমবাতি নেভান">
+          <span>ফুঁ দাও / মোমবাতি নেভাও 🎂💨</span>
+        </button>
+
+        <div id="cake-wish-banner" class="cake-wish-banner">
+          শুভ জন্মদিন পিউ! ঈশ্বর তোমার মনের সমস্ত সুন্দর ইচ্ছা পূরণ করুক ❤️🎉
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         6. POLAROID PHOTO GALLERY
+         ==================================================================== -->
+    <section id="gallery-section" class="section-container" aria-label="ছবির গ্যালারি">
+      <div class="section-badge">📸 স্মৃতি অ্যালবাম</div>
+      <h2 class="section-title">আমাদের মিষ্টি মুহূর্তগুলো 🌸</h2>
+      <p class="section-subtitle">প্রতিটি ছবিতে লুকিয়ে আছে এক একটি না ভোলা সুন্দর দিন (ছবিতে ট্যাপ করো)</p>
+
+      <div id="polaroid-grid" class="polaroid-grid">
+        <!-- Dynamic polaroids rendered from config.js -->
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         7. MEMORIES TIMELINE & MODAL
+         ==================================================================== -->
+    <section id="memories-section" class="section-container" aria-label="স্মৃতি টাইমলাইন">
+      <div class="section-badge">📖 স্মৃতির পাতা থেকে</div>
+      <h2 class="section-title">আমাদের না ভোলা গল্পগুলো ✨</h2>
+      <p class="section-subtitle">যেই গল্পগুলো বারবার মনে পড়লে মুখে এক চিলতে হাসি ফুটে ওঠে...</p>
+
+      <div class="memories-container">
+        <div class="timeline-track"></div>
+        <div id="memories-list" class="memories-list">
+          <!-- Dynamic memories rendered from config.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         8. "OPEN WHEN..." LETTERS
+         ==================================================================== -->
+    <section id="open-when-section" class="section-container" aria-label="পরিস্থিতি অনুযায়ী চিঠি">
+      <div class="section-badge">✉️ বিশেষ মুহূর্তের চিঠি</div>
+      <h2 class="section-title">Open When... চিঠির খামগুলো 💌</h2>
+      <p class="section-subtitle">যেকোনো মুহূর্তে যখনই মন চাইবে, এই চিঠিগুলো খুলে পড়ে নিও...</p>
+
+      <div id="open-when-grid" class="open-when-grid">
+        <!-- Rendered dynamically from config.js -->
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         9. "WHY I LOVE YOU" JAR
+         ==================================================================== -->
+    <section id="love-jar-section" class="section-container" aria-label="ভালোবাসার কারণের বয়াম">
+      <div class="section-badge">🫙 ভালোবাসার চিরকুট</div>
+      <h2 class="section-title">তোমাকে কেন এত ভালোবাসি? 💖</h2>
+      <p class="section-subtitle">বয়াম থেকে একটি করে চিরকুট তুলে দেখে নাও আমার মনের কথা...</p>
+
+      <div class="love-jar-container">
+        <div class="jar-graphic">🫙✨</div>
+        <div id="revealed-reason-text" class="revealed-reason-card">
+          "বাটনে ট্যাপ করে একটি মিষ্টি কারণ দেখো..."
+        </div>
+        <button id="btn-get-reason" class="btn-primary" aria-label="আরেকটি কারণ দেখুন">
+          <span>আরেকটি কারণ দেখো 💖</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         10. LOVE COUPONS (ভালোবাসার ভাউচার)
+         ==================================================================== -->
+    <section id="coupons-section" class="section-container" aria-label="ভালোবাসার ভাউচার">
+      <div class="section-badge">🎟️ গোল্ডেন ভাউচার</div>
+      <h2 class="section-title">তোমার জন্য ভালোবাসার ভাউচার 👑</h2>
+      <p class="section-subtitle">এই কুপনগুলো তুমি সারাবছর যেকোনো সময়ে আমার কাছে রিডিম করতে পারবে!</p>
+
+      <div id="coupons-grid" class="coupons-grid">
+        <!-- Rendered dynamically from config.js -->
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         11. PERSONAL VOICE NOTE PLAYER (ক্যাসেট প্লেয়ার)
+         ==================================================================== -->
+    <section id="voice-note-section" class="section-container" aria-label="ভয়েস বার্তা">
+      <div class="section-badge">🎙️ ব্যক্তিগত শুভেচ্ছা</div>
+      <h2 class="section-title">তোমার জন্য একটি মিষ্টি ভয়েস বার্তা ❤️</h2>
+      <p class="section-subtitle">অভিজিতের নিজের গলার মিষ্টি কথা তোমার জন্মদিনে...</p>
+
+      <div id="cassette-card" class="cassette-card">
+        <div style="font-family: var(--font-accent); letter-spacing: 2px; font-size: 0.85rem; color: #F8B4C4;">
+          RETRO LOVE TAPE • 3 DEC
+        </div>
+        <div class="cassette-reels-row">
+          <div class="cassette-wheel"></div>
+          <div style="font-size: 1.5rem; color: #FF758F;">❤️</div>
+          <div class="cassette-wheel"></div>
+        </div>
+        <p style="font-size: 1rem; margin-bottom: 20px; color: #FFFDFB;">
+          "শুভ জন্মদিন পিউ... ভালোবাসি তোমায়!"
+        </p>
+        <button id="btn-voice-play" class="btn-voice-play" aria-label="ভয়েস শুনুন">
+          <span>শুনুন ▶️</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         12. SURPRISE QUESTION PRANK SECTION
+         ==================================================================== -->
+    <section id="prank-section" class="section-container" aria-label="মজার প্রশ্ন">
+      <div class="section-badge">🥺 একটি ছোট্ট প্রশ্ন</div>
+
+      <div class="prank-card">
+        <h2 id="prank-question-text" class="prank-question">তুমি কি আমাকে সবচেয়ে বেশি ভালোবাসো? 🥺</h2>
+
+        <div id="prank-arena" class="prank-interactive-arena">
+          <button id="btn-prank-yes" class="btn-prank-yes" aria-label="হ্যাঁ বাটন">
+            হ্যাঁ, অনেক অনেক! 💖
+          </button>
+          
+          <button id="btn-prank-no" class="btn-prank-no" aria-label="না বাটন">
+            না 🙈
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         13. WISH CARD SECTION
+         ==================================================================== -->
+    <section id="wish-card-section" class="section-container" aria-label="উইশ কার্ড">
+      <div class="section-badge">🎉 স্পেশাল কার্ড</div>
+      <h2 class="section-title">তোমার জন্য জন্মদিনের উইশ কার্ড 🌸</h2>
+      <p class="section-subtitle">এই সুন্দর কার্ডটি তুমি তোমার ফোনে ডাউনলোড করে রাখতে পারো অথবা শেয়ার করতে পারো!</p>
+
+      <div class="wish-card-wrapper">
+        <div id="wish-card-capture" class="wish-card-canvas-target">
+          <div class="wish-card-gold-frame"></div>
+          <div class="wish-card-sparkle-icon">🎂✨</div>
+          <div class="wish-card-badge">SPECIAL BIRTHDAY WISH</div>
+          <h3 id="wish-card-title" class="wish-card-title">শুভ জন্মদিন, নবনিতা!</h3>
+          <p id="wish-card-message" class="wish-card-message">
+            তোমার জীবনে প্রতিটি ক্ষণ ভরে উঠুক হাজারো হাসি, অফুরন্ত ভালোবাসা আর অনাবিল খুশিতে।
+          </p>
+          <div class="wish-card-divider"></div>
+          <p id="wish-card-footer" class="wish-card-footer">চিরদিনের বন্ধনে — অভিজিৎ ❤️ নবনিতা</p>
+          <p id="wish-card-date" class="wish-card-date">৩ ডিসেম্বর</p>
+        </div>
+
+        <div class="card-action-bar">
+          <button id="btn-card-download" class="btn-card-action btn-download" aria-label="উইশ কার্ড ডাউনলোড করুন">
+            <span>ডাউনলোড করো 📸</span>
+          </button>
+          <button id="btn-card-share" class="btn-card-action btn-share" aria-label="উইশ কার্ড শেয়ার করুন">
+            <span>শেয়ার করো 🌸</span>
+          </button>
+          <button id="btn-card-reload" class="btn-card-action btn-reload" aria-label="শুরু থেকে আবার দেখুন">
+            <span>আবার দেখো 🔄</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         14. ENDING SECTION & SECRET EASTER EGG
+         ==================================================================== -->
+    <footer id="ending-section" class="section-container" aria-label="সমাপ্তি বার্তা">
+      <div id="ending-heart" class="ending-heart" title="ট্যাপ করে দেখো...">❤️</div>
+      <h2 id="ending-message" class="ending-message">এই ছোট্ট উপহারটা তোমার জন্য... ভালোবাসি তোমাকে ❤️</h2>
+      <p id="ending-couple" class="ending-couple">অভিজিৎ ❤️ নবনিতা (পিউ)</p>
+      <p id="ending-date" class="ending-date">৩ ডিসেম্বর</p>
+      <p id="ending-secret-hint" class="ending-secret-hint">নিচের ছোট হার্টটিতে ৩ বার ট্যাপ করো... 🔐</p>
+    </footer>
+  </main>
+
+  <!-- ======================================================================
+       MODALS
+       ====================================================================== -->
+  <!-- 1. Memories Story Modal -->
+  <div id="story-modal-overlay" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="story-modal-title">
+    <div class="modal-box">
+      <button id="story-modal-close" class="modal-close-btn" aria-label="বন্ধ করুন">&times;</button>
+      <div style="width: 100%; height: 220px; border-radius: 12px; overflow: hidden; margin-bottom: 20px; background: #FEE;">
+        <img id="story-modal-img" src="assets/photos/p1.svg" alt="মেমোরি ছবি" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+      </div>
+      <span id="story-modal-date" style="font-size: 0.88rem; color: var(--color-rose); font-weight: 600; margin-bottom: 12px; display: block;"></span>
+      <h3 id="story-modal-title" class="modal-title"></h3>
+      <p id="story-modal-body" class="modal-body-text"></p>
+    </div>
+  </div>
+
+  <!-- 2. "Open When..." Letters Modal -->
+  <div id="open-when-modal-overlay" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="open-when-modal-title">
+    <div class="modal-box">
+      <button id="open-when-modal-close" class="modal-close-btn" aria-label="বন্ধ করুন">&times;</button>
+      <h3 id="open-when-modal-title" class="modal-title"></h3>
+      <div style="width: 60px; height: 2px; background: var(--color-blush); margin: 12px 0 20px;"></div>
+      <p id="open-when-modal-body" class="modal-body-text"></p>
+    </div>
+  </div>
+
+  <!-- 3. Secret Easter Egg Modal -->
+  <div id="secret-modal-overlay" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="secret-modal-title">
+    <div class="modal-box" style="text-align: center; border-color: var(--color-gold);">
+      <button id="secret-modal-close" class="modal-close-btn" aria-label="বন্ধ করুন">&times;</button>
+      <div style="font-size: 3rem; margin-bottom: 12px;">🔐💖</div>
+      <h3 id="secret-modal-title" class="modal-title" style="color: var(--color-rose);">তুমি আমার স্পেশাল সিক্রেট!</h3>
+      <div style="width: 60px; height: 2px; background: var(--color-gold); margin: 12px auto 20px;"></div>
+      <p id="secret-modal-body" class="modal-body-text"></p>
+    </div>
+  </div>
+
+  <!-- Toast Notification Area -->
+  <div id="toast-notice" class="toast-notice" role="status" aria-live="polite"></div>
+
+  <!-- Core Scripts -->
+  <script src="js/config.js"></script>
+  <script src="js/script.js"></script>
+</body>
+</html>
