@@ -34,10 +34,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // 9. "Open When..." Letters
   initOpenWhenLetters();
 
-  // 10. "Why I Love You" Jar
-  initLoveReasonsJar();
-
-  // 11. Love Coupons (ভাউচার)
+  // 10. Love Coupons (ভাউচার)
   initCouponsSection();
 
   // 12. Voice Note Player
@@ -438,7 +435,8 @@ function startTypewriter() {
       letterBodyEl.innerHTML = textSoFar.replace(/\n/g, '<br>') + '<span class="typewriter-cursor"></span>';
       index++;
 
-      const delay = char === '\n' ? 140 : char === '।' || char === '!' ? 200 : Math.random() * 25 + 30;
+      // Natural, gentle emotional typing cadence (readable and heartfelt)
+      const delay = char === '\n' ? 480 : (char === '।' || char === '!' || char === '?') ? 600 : (char === ',' || char === '—') ? 320 : Math.random() * 35 + 75;
       setTimeout(typeNext, delay);
     } else {
       finishTypewriter();
@@ -687,35 +685,7 @@ function initOpenWhenLetters() {
 }
 
 /* ==========================================================================
-   10. "WHY I LOVE YOU" JAR
-   ========================================================================== */
-function initLoveReasonsJar() {
-  const reasonCard = document.getElementById('revealed-reason-text');
-  const btnNextReason = document.getElementById('btn-get-reason');
-
-  if (!btnNextReason || !CONFIG.loveReasons) return;
-
-  let currentIndex = 0;
-
-  function showNextReason() {
-    const reasons = CONFIG.loveReasons;
-    const reason = reasons[currentIndex % reasons.length];
-    currentIndex++;
-
-    if (reasonCard) {
-      reasonCard.style.opacity = '0';
-      setTimeout(() => {
-        reasonCard.textContent = `"${reason}"`;
-        reasonCard.style.opacity = '1';
-      }, 200);
-    }
-  }
-
-  btnNextReason.addEventListener('click', showNextReason);
-}
-
-/* ==========================================================================
-   11. LOVE COUPONS (ভালোবাসার ভাউচার)
+   10. LOVE COUPONS (ভালোবাসার ভাউচার)
    ========================================================================== */
 function initCouponsSection() {
   const grid = document.getElementById('coupons-grid');
