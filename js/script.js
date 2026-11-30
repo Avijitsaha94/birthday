@@ -435,8 +435,8 @@ function startTypewriter() {
       letterBodyEl.innerHTML = textSoFar.replace(/\n/g, '<br>') + '<span class="typewriter-cursor"></span>';
       index++;
 
-      // Natural, gentle emotional typing cadence (readable and heartfelt)
-      const delay = char === '\n' ? 480 : (char === '।' || char === '!' || char === '?') ? 600 : (char === ',' || char === '—') ? 320 : Math.random() * 35 + 75;
+      // Slower, gentle and heartfelt emotional typing cadence
+      const delay = char === '\n' ? 700 : (char === '।' || char === '!' || char === '?') ? 750 : (char === ',' || char === '—') ? 400 : Math.random() * 30 + 115;
       setTimeout(typeNext, delay);
     } else {
       finishTypewriter();
