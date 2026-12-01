@@ -43,10 +43,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // 13. Prank Question Section
   initPrankSection();
 
-  // 14. Wish Card & Actions (Download/Share)
-  initWishCardSection();
-
-  // 15. Ending Section & Secret Easter Egg
+  // 14. Ending Section & Secret Easter Egg
   renderEndingSection();
   initSecretEasterEgg();
 });
@@ -471,36 +468,62 @@ function finishTypewriter() {
    5. LOVE DAYS COUNTER (আমরা একসাথে কত দিন...)
    ========================================================================== */
 function initLoveDaysCounter() {
+  const yearsEl = document.getElementById('counter-years');
+  const monthsEl = document.getElementById('counter-months');
   const daysEl = document.getElementById('counter-days');
-  const hoursEl = document.getElementById('counter-hours');
-  const minutesEl = document.getElementById('counter-minutes');
-  const secondsEl = document.getElementById('counter-seconds');
+  const liveTimeEl = document.getElementById('counter-live-time');
 
-  if (!daysEl) return;
+  if (!yearsEl || !monthsEl || !daysEl) return;
 
-  const startDate = new Date(CONFIG.relationshipStartDate || '2023-01-01T00:00:00');
+  const startDate = new Date(CONFIG.relationshipStartDate || '2023-11-01T00:00:00');
 
   function updateCounter() {
     const now = new Date();
-    const diff = now - startDate;
+    if (now < startDate) return;
 
-    if (diff < 0) return;
+    let years = now.getFullYear() - startDate.getFullYear();
+    let months = now.getMonth() - startDate.getMonth();
+    let days = now.getDate() - startDate.getDate();
+    let hours = now.getHours() - startDate.getHours();
+    let minutes = now.getMinutes() - startDate.getMinutes();
+    let seconds = now.getSeconds() - startDate.getSeconds();
 
-    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-    const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
-    const minutes = Math.floor((diff / (1000 * 60)) % 60);
-    const seconds = Math.floor((diff / 1000) % 60);
+    if (seconds < 0) {
+      seconds += 60;
+      minutes--;
+    }
+    if (minutes < 0) {
+      minutes += 60;
+      hours--;
+    }
+    if (hours < 0) {
+      hours += 24;
+      days--;
+    }
+    if (days < 0) {
+      const prevMonthDays = new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+      days += prevMonthDays;
+      months--;
+    }
+    if (months < 0) {
+      months += 12;
+      years--;
+    }
 
-    // Convert numbers to Bengali digits
     const toBengali = num => {
       const bnDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
       return String(num).split('').map(d => bnDigits[d] || d).join('');
     };
 
+    const pad = n => String(n).padStart(2, '0');
+
+    yearsEl.textContent = toBengali(years);
+    monthsEl.textContent = toBengali(months);
     daysEl.textContent = toBengali(days);
-    hoursEl.textContent = toBengali(hours);
-    minutesEl.textContent = toBengali(minutes);
-    secondsEl.textContent = toBengali(seconds);
+
+    if (liveTimeEl) {
+      liveTimeEl.textContent = `${toBengali(pad(hours))} ঘণ্টা ${toBengali(pad(minutes))} মিনিট ${toBengali(pad(seconds))} সেকেন্ড`;
+    }
   }
 
   updateCounter();
@@ -526,14 +549,17 @@ function initCakeSection() {
     if (candleBtn) {
       candleBtn.style.opacity = '0.6';
       candleBtn.style.pointerEvents = 'none';
-      candleBtn.textContent = 'উইশ করা সম্পন্ন! 💖';
+      candleBtn.textContent = 'উইশ করা হয়েছে 💖';
     }
 
     if (wishBanner) {
+      if (CONFIG.cake && CONFIG.cake.blownMessage) {
+        wishBanner.textContent = CONFIG.cake.blownMessage;
+      }
       wishBanner.classList.add('revealed');
     }
 
-    showToast('শুভ জন্মদিন পিউ! ঈশ্বর তোমার সব উইশ পূরণ করুক 🌸✨');
+    showToast('শুভ জন্মদিন পিউ! ❤️');
   }
 
   if (flameEl) flameEl.addEventListener('click', blowCandle);
@@ -590,7 +616,7 @@ function renderMemories() {
         <span class="memory-tag">${mem.tag || mem.date || 'মধুর স্মৃতি'}</span>
         <h3 class="memory-title">${mem.title}</h3>
         <p class="memory-short-desc">${mem.short}</p>
-        <span class="memory-read-more">পুরো গল্পটি পড়ুন ✨ &rarr;</span>
+        <span class="memory-read-more">পুরোটা পড়ো &rarr;</span>
       </div>
     `;
 
@@ -713,7 +739,7 @@ function initCouponsSection() {
         ticket.classList.add('claimed');
         claimBtn.textContent = 'দাবি করা হয়েছে ✅';
         fireConfetti();
-        showToast(`ভাউচার দাবি করা হয়েছে! অভিজিৎ তোমাকে এটা দিতে বাধ্য ❤️`);
+        showToast('দাবি করা হয়েছে! আমি এটা দিতে বাধ্য ❤️');
       }
     });
 
@@ -743,15 +769,15 @@ function initVoiceNotePlayer() {
       if (voiceSrc) {
         voiceAudio = new Audio(voiceSrc);
         voiceAudio.play().catch(() => {
-          showToast('তোমার জন্য অভিজিতের হৃদয়ভরা শুভেচ্ছা! 🎙️❤️');
+          showToast('শুধু তোমার জন্য ❤️');
         });
         voiceAudio.onended = () => {
           isPlayingVoice = false;
           if (card) card.classList.remove('playing');
-          playBtn.textContent = 'পুনরায় শুনুন ▶️';
+          playBtn.textContent = 'আবার শুনুন ▶️';
         };
       } else {
-        showToast('তোমার জন্য অভিজিতের হৃদয়ভরা শুভেচ্ছা! 🎙️❤️');
+        showToast('শুধু তোমার জন্য ❤️');
       }
     } else {
       isPlayingVoice = false;
@@ -795,7 +821,7 @@ function initPrankSection() {
       btnNo.classList.add('poofed');
       if (btnYes) {
         btnYes.classList.add('grow-big');
-        btnYes.textContent = 'শুধুমাত্র হ্যাঁ! ভালোবাসি তোমাকে ❤️';
+        btnYes.textContent = 'শুধু হ্যাঁ! আমিও ভালোবাসি ❤️';
       }
       return;
     }
@@ -825,100 +851,18 @@ function initPrankSection() {
   if (btnYes) {
     btnYes.addEventListener('click', () => {
       fireConfetti();
+      if (questionEl) {
+        questionEl.textContent = 'জানতাম তো! আমিও তোমাকে অনেক ভালোবাসি পিউ ❤️';
+      }
+      if (btnNo) btnNo.classList.add('poofed');
+      btnYes.textContent = 'ভালোবাসি তোমায় 💖';
       setTimeout(() => {
-        const wishCardSection = document.getElementById('wish-card-section');
-        if (wishCardSection) {
-          wishCardSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        const endingSection = document.getElementById('ending-section');
+        if (endingSection) {
+          endingSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
-      }, 500);
+      }, 900);
     });
-  }
-}
-
-/* ==========================================================================
-   14. WISH CARD & ACTIONS (html2canvas & Web Share)
-   ========================================================================== */
-function initWishCardSection() {
-  const titleEl = document.getElementById('wish-card-title');
-  const msgEl = document.getElementById('wish-card-message');
-  const footerEl = document.getElementById('wish-card-footer');
-  const dateEl = document.getElementById('wish-card-date');
-
-  if (CONFIG.wishCard) {
-    if (titleEl) titleEl.textContent = CONFIG.wishCard.title;
-    if (msgEl) msgEl.textContent = CONFIG.wishCard.message;
-    if (footerEl) footerEl.textContent = CONFIG.wishCard.footer;
-    if (dateEl) dateEl.textContent = CONFIG.wishCard.dateText;
-  }
-
-  const btnDownload = document.getElementById('btn-card-download');
-  if (btnDownload) {
-    btnDownload.addEventListener('click', () => {
-      downloadWishCard();
-    });
-  }
-
-  const btnShare = document.getElementById('btn-card-share');
-  if (btnShare) {
-    btnShare.addEventListener('click', () => {
-      shareWishCard();
-    });
-  }
-
-  const btnReload = document.getElementById('btn-card-reload');
-  if (btnReload) {
-    btnReload.addEventListener('click', () => {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      setTimeout(() => {
-        window.location.reload();
-      }, 600);
-    });
-  }
-}
-
-function downloadWishCard() {
-  const cardTarget = document.getElementById('wish-card-capture');
-  if (!cardTarget || typeof html2canvas !== 'function') {
-    showToast('ডাউনলোড প্রস্তুত হচ্ছে না। অনুগ্রহ করে স্ক্রিনশট নিন 📸');
-    return;
-  }
-
-  showToast('ছবি তৈরি হচ্ছে... এক মুহূর্ত অপেক্ষা করুন 🌸');
-
-  html2canvas(cardTarget, {
-    scale: 2,
-    useCORS: true,
-    backgroundColor: null
-  }).then(canvas => {
-    const link = document.createElement('a');
-    link.download = `${CONFIG.gfName || 'nobonita'}-birthday-wish.png`;
-    link.href = canvas.toDataURL('image/png');
-    link.click();
-    showToast('উইশ কার্ডটি সফলভাবে ডাউনলোড হয়েছে! 🎉');
-  }).catch(err => {
-    console.error('Canvas error:', err);
-    showToast('কার্ডটি সরাসরি ফোনে স্ক্রিনশট নিন ❤️');
-  });
-}
-
-function shareWishCard() {
-  const shareTitle = `শুভ জন্মদিন, ${CONFIG.gfName} 🎂🌸`;
-  const shareText = `আমার স্পেশাল মানুষের জন্মদিনের মিষ্টি সারপ্রাইজ 🌸 — ${CONFIG.yourName} এর পক্ষ থেকে`;
-  const shareUrl = window.location.href;
-
-  if (navigator.share) {
-    navigator.share({
-      title: shareTitle,
-      text: shareText,
-      url: shareUrl
-    }).catch(err => console.log('Share dismissed:', err));
-  } else {
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(`${shareText}\n${shareUrl}`);
-      showToast('লিংক কপি হয়েছে! WhatsApp-এ পাঠিয়ে দাও 💌');
-    }
-    const whatsappUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(shareText + ' ' + shareUrl)}`;
-    window.open(whatsappUrl, '_blank');
   }
 }
 
