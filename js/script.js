@@ -145,6 +145,7 @@ const AudioManager = {
   audioElement: null,
   isMuted: false,
   isPlaying: false,
+  isDucked: false,
   synthInterval: null,
   audioCtx: null,
 
@@ -192,6 +193,7 @@ const AudioManager = {
   },
 
   setDucked(ducked) {
+    this.isDucked = ducked;
     if (this.audioElement && !this.isMuted) {
       this.audioElement.volume = ducked ? 0.12 : 0.75;
     }
@@ -214,18 +216,28 @@ const AudioManager = {
     audio.loop = true;
     audio.volume = 0;
     audio.muted = this.isMuted;
+    this.audioElement = audio;
+
+    let fallbackTriggered = false;
+    const triggerSynthFallback = () => {
+      if (fallbackTriggered) return;
+      fallbackTriggered = true;
+      this.audioElement = null;
+      this.startRomanticMelodySynthesizer();
+    };
 
     const startFadeIn = () => {
-      this.audioElement = audio;
+      if (fallbackTriggered) return;
       let vol = 0;
       const fadeIn = setInterval(() => {
-        if (!this.audioElement) {
+        if (!this.audioElement || fallbackTriggered) {
           clearInterval(fadeIn);
           return;
         }
+        const targetVol = this.isDucked ? 0.12 : 0.75;
         vol += 0.06;
-        if (vol >= 0.75) {
-          audio.volume = 0.75;
+        if (vol >= targetVol) {
+          audio.volume = targetVol;
           clearInterval(fadeIn);
         } else {
           audio.volume = vol;
@@ -234,32 +246,21 @@ const AudioManager = {
     };
 
     audio.addEventListener('error', () => {
-      console.warn('MP3 load failed, attempting WAV fallback or Web Audio synth...');
       if (!audio.src.endsWith('.wav')) {
         audio.src = 'assets/audio/romantic-tune.wav';
-        audio.play().then(startFadeIn).catch(() => {
-          this.startRomanticMelodySynthesizer();
-        });
+        audio.play().then(startFadeIn).catch(triggerSynthFallback);
       } else {
-        this.startRomanticMelodySynthesizer();
+        triggerSynthFallback();
       }
     });
 
     const playPromise = audio.play();
     if (playPromise !== undefined) {
-      playPromise
-        .then(startFadeIn)
-        .catch(err => {
-          console.warn('Audio play restricted or failed:', err);
-          this.startRomanticMelodySynthesizer();
-        });
+      playPromise.then(startFadeIn).catch(err => {
+        console.warn('Audio play fallback:', err);
+        triggerSynthFallback();
+      });
     }
-
-    setTimeout(() => {
-      if (!this.audioElement && !this.synthInterval) {
-        this.startRomanticMelodySynthesizer();
-      }
-    }, 1000);
   },
 
   startRomanticMelodySynthesizer() {
@@ -358,7 +359,15 @@ function initEnvelopeSection() {
   }
 
   if (openBtn) openBtn.addEventListener('click', handleOpen);
-  if (envelopeWrapper) envelopeWrapper.addEventListener('click', handleOpen);
+  if (envelopeWrapper) {
+    envelopeWrapper.addEventListener('click', handleOpen);
+    envelopeWrapper.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        handleOpen();
+      }
+    });
+  }
 
   const btnNextStep = document.getElementById('btn-letter-next');
   if (btnNextStep) {
@@ -470,6 +479,9 @@ function finishTypewriter() {
   typewriterDone = true;
   const cursor = document.querySelector('.typewriter-cursor');
   if (cursor) cursor.remove();
+
+  const btnSkip = document.getElementById('btn-skip-typewriter');
+  if (btnSkip) btnSkip.style.display = 'none';
 
   const nextSectionCta = document.getElementById('letter-next-cta');
   if (nextSectionCta) {
@@ -612,6 +624,39 @@ function renderPhotoGallery() {
 }
 
 /* ==========================================================================
+   MODAL HELPERS (Shared across Memories, Open When, and Secret Modals)
+   ========================================================================== */
+function openModal(overlay) {
+  if (!overlay) return;
+  overlay.classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal(overlay) {
+  if (!overlay) return;
+  overlay.classList.remove('active');
+  document.body.style.overflow = '';
+}
+
+function setupModalListeners(overlayId, closeBtnId) {
+  const overlay = document.getElementById(overlayId);
+  const closeBtn = document.getElementById(closeBtnId);
+  if (!overlay) return;
+
+  if (closeBtn) {
+    closeBtn.addEventListener('click', () => closeModal(overlay));
+  }
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay) closeModal(overlay);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && overlay.classList.contains('active')) {
+      closeModal(overlay);
+    }
+  });
+}
+
+/* ==========================================================================
    8. MEMORIES TIMELINE & MODAL
    ========================================================================== */
 function renderMemories() {
@@ -641,26 +686,7 @@ function renderMemories() {
     container.appendChild(item);
   });
 
-  const modalOverlay = document.getElementById('story-modal-overlay');
-  const modalCloseBtn = document.getElementById('story-modal-close');
-
-  if (modalCloseBtn && modalOverlay) {
-    modalCloseBtn.addEventListener('click', () => {
-      modalOverlay.classList.remove('active');
-    });
-
-    modalOverlay.addEventListener('click', (e) => {
-      if (e.target === modalOverlay) {
-        modalOverlay.classList.remove('active');
-      }
-    });
-
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && modalOverlay.classList.contains('active')) {
-        modalOverlay.classList.remove('active');
-      }
-    });
-  }
+  setupModalListeners('story-modal-overlay', 'story-modal-close');
 }
 
 function openMemoryModal(mem) {
@@ -676,11 +702,11 @@ function openMemoryModal(mem) {
   if (dateEl) dateEl.textContent = mem.date || mem.tag || '';
   if (bodyEl) bodyEl.textContent = mem.fullStory;
   if (imgEl) {
-    imgEl.src = mem.photo || 'assets/photos/p1.svg';
+    imgEl.src = mem.photo || 'assets/photos/couple-traditional.jpg';
     imgEl.alt = mem.title;
   }
 
-  modalOverlay.classList.add('active');
+  openModal(modalOverlay);
 }
 
 /* ==========================================================================
@@ -689,7 +715,6 @@ function openMemoryModal(mem) {
 function initOpenWhenLetters() {
   const grid = document.getElementById('open-when-grid');
   const modalOverlay = document.getElementById('open-when-modal-overlay');
-  const modalCloseBtn = document.getElementById('open-when-modal-close');
   const modalTitle = document.getElementById('open-when-modal-title');
   const modalBody = document.getElementById('open-when-modal-body');
 
@@ -707,20 +732,13 @@ function initOpenWhenLetters() {
     card.addEventListener('click', () => {
       if (modalTitle) modalTitle.textContent = letter.title;
       if (modalBody) modalBody.textContent = letter.content;
-      if (modalOverlay) modalOverlay.classList.add('active');
+      openModal(modalOverlay);
     });
 
     grid.appendChild(card);
   });
 
-  if (modalCloseBtn && modalOverlay) {
-    modalCloseBtn.addEventListener('click', () => {
-      modalOverlay.classList.remove('active');
-    });
-    modalOverlay.addEventListener('click', e => {
-      if (e.target === modalOverlay) modalOverlay.classList.remove('active');
-    });
-  }
+  setupModalListeners('open-when-modal-overlay', 'open-when-modal-close');
 }
 
 /* ==========================================================================
@@ -851,15 +869,16 @@ function initPrankSection() {
 
     btnNo.classList.add('fleeing');
 
-    const btnWidth = btnNo.offsetWidth || 120;
+    const btnWidth = btnNo.offsetWidth || 140;
     const btnHeight = btnNo.offsetHeight || 44;
-    const padding = 25;
+    const minX = 20;
+    const minY = 76; // Stay below the top-right music control pill
 
-    const maxX = window.innerWidth - btnWidth - padding;
-    const maxY = window.innerHeight - btnHeight - padding;
+    const maxX = Math.max(minX + 10, window.innerWidth - btnWidth - 20);
+    const maxY = Math.max(minY + 10, window.innerHeight - btnHeight - 24);
 
-    const randomX = Math.floor(Math.random() * (maxX - padding)) + padding;
-    const randomY = Math.floor(Math.random() * (maxY - padding)) + padding;
+    const randomX = Math.floor(Math.random() * (maxX - minX)) + minX;
+    const randomY = Math.floor(Math.random() * (maxY - minY)) + minY;
 
     btnNo.style.left = `${randomX}px`;
     btnNo.style.top = `${randomY}px`;
@@ -926,7 +945,6 @@ function initSecretEasterEgg() {
   const heart = document.getElementById('ending-heart');
   const hint = document.getElementById('ending-secret-hint');
   const modalOverlay = document.getElementById('secret-modal-overlay');
-  const modalClose = document.getElementById('secret-modal-close');
   const modalBody = document.getElementById('secret-modal-body');
 
   let tapCount = 0;
@@ -938,7 +956,7 @@ function initSecretEasterEgg() {
       if (modalBody && CONFIG.ending.secretMessage) {
         modalBody.textContent = CONFIG.ending.secretMessage;
       }
-      if (modalOverlay) modalOverlay.classList.add('active');
+      openModal(modalOverlay);
       fireConfetti();
     } else {
       showToast(`আরেকবার ট্যাপ করো... (${tapCount}/3) 🔐`);
@@ -948,12 +966,5 @@ function initSecretEasterEgg() {
   if (heart) heart.addEventListener('click', triggerSecret);
   if (hint) hint.addEventListener('click', triggerSecret);
 
-  if (modalClose && modalOverlay) {
-    modalClose.addEventListener('click', () => {
-      modalOverlay.classList.remove('active');
-    });
-    modalOverlay.addEventListener('click', e => {
-      if (e.target === modalOverlay) modalOverlay.classList.remove('active');
-    });
-  }
+  setupModalListeners('secret-modal-overlay', 'secret-modal-close');
 }
