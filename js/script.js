@@ -19,10 +19,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // 4. Envelope Section
   initEnvelopeSection();
 
-  // 5. Love Days Counter
-  initLoveDaysCounter();
-
-  // 6. Interactive Birthday Cake & Candle
+  // 5. Interactive Birthday Cake & Candle
   initCakeSection();
 
   // 7. Photo Gallery
@@ -372,9 +369,9 @@ function initEnvelopeSection() {
   const btnNextStep = document.getElementById('btn-letter-next');
   if (btnNextStep) {
     btnNextStep.addEventListener('click', () => {
-      const counterSection = document.getElementById('counter-section');
-      if (counterSection) {
-        counterSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const cakeSection = document.getElementById('cake-section');
+      if (cakeSection) {
+        cakeSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
     });
   }
@@ -490,73 +487,7 @@ function finishTypewriter() {
 }
 
 /* ==========================================================================
-   5. LOVE DAYS COUNTER (আমরা একসাথে কত দিন...)
-   ========================================================================== */
-function initLoveDaysCounter() {
-  const yearsEl = document.getElementById('counter-years');
-  const monthsEl = document.getElementById('counter-months');
-  const daysEl = document.getElementById('counter-days');
-  const liveTimeEl = document.getElementById('counter-live-time');
-
-  if (!yearsEl || !monthsEl || !daysEl) return;
-
-  const startDate = new Date(CONFIG.relationshipStartDate || '2023-11-01T00:00:00');
-
-  function updateCounter() {
-    const now = new Date();
-    if (now < startDate) return;
-
-    let years = now.getFullYear() - startDate.getFullYear();
-    let months = now.getMonth() - startDate.getMonth();
-    let days = now.getDate() - startDate.getDate();
-    let hours = now.getHours() - startDate.getHours();
-    let minutes = now.getMinutes() - startDate.getMinutes();
-    let seconds = now.getSeconds() - startDate.getSeconds();
-
-    if (seconds < 0) {
-      seconds += 60;
-      minutes--;
-    }
-    if (minutes < 0) {
-      minutes += 60;
-      hours--;
-    }
-    if (hours < 0) {
-      hours += 24;
-      days--;
-    }
-    if (days < 0) {
-      const prevMonthDays = new Date(now.getFullYear(), now.getMonth(), 0).getDate();
-      days += prevMonthDays;
-      months--;
-    }
-    if (months < 0) {
-      months += 12;
-      years--;
-    }
-
-    const toBengali = num => {
-      const bnDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
-      return String(num).split('').map(d => bnDigits[d] || d).join('');
-    };
-
-    const pad = n => String(n).padStart(2, '0');
-
-    yearsEl.textContent = toBengali(years);
-    monthsEl.textContent = toBengali(months);
-    daysEl.textContent = toBengali(days);
-
-    if (liveTimeEl) {
-      liveTimeEl.textContent = `${toBengali(pad(hours))} ঘণ্টা ${toBengali(pad(minutes))} মিনিট ${toBengali(pad(seconds))} সেকেন্ড`;
-    }
-  }
-
-  updateCounter();
-  setInterval(updateCounter, 1000);
-}
-
-/* ==========================================================================
-   6. INTERACTIVE BIRTHDAY CAKE & CANDLE BLOWOUT
+   5. INTERACTIVE BIRTHDAY CAKE & CANDLE BLOWOUT
    ========================================================================== */
 function initCakeSection() {
   const flameEl = document.getElementById('candle-flame');
