@@ -191,6 +191,19 @@ const AudioManager = {
     this.updateUI();
   },
 
+  setDucked(ducked) {
+    if (this.audioElement && !this.isMuted) {
+      this.audioElement.volume = ducked ? 0.12 : 0.75;
+    }
+    if (this.audioCtx) {
+      if (ducked && this.audioCtx.state === 'running') {
+        this.audioCtx.suspend();
+      } else if (!ducked && !this.isMuted && this.audioCtx.state === 'suspended') {
+        this.audioCtx.resume();
+      }
+    }
+  },
+
   play() {
     if (this.isPlaying) return;
     this.isPlaying = true;
@@ -758,32 +771,42 @@ function initVoiceNotePlayer() {
 
   if (!playBtn) return;
 
+  const voiceSrc = CONFIG.voiceNote && CONFIG.voiceNote.src ? CONFIG.voiceNote.src : '';
+  if (voiceSrc) {
+    voiceAudio = new Audio(voiceSrc);
+    voiceAudio.preload = 'auto';
+    voiceAudio.addEventListener('ended', () => {
+      isPlayingVoice = false;
+      if (card) card.classList.remove('playing');
+      playBtn.textContent = 'আবার শুনুন ▶️';
+      AudioManager.setDucked(false);
+    });
+  }
+
   playBtn.addEventListener('click', () => {
     if (!isPlayingVoice) {
+      if (!voiceAudio) {
+        showToast('শুধু তোমার জন্য ❤️');
+        return;
+      }
       isPlayingVoice = true;
       if (card) card.classList.add('playing');
       playBtn.textContent = 'পজ করুন ⏸️';
+      AudioManager.setDucked(true);
 
-      // Attempt to play voice note mp3 or gentle chime
-      const voiceSrc = CONFIG.voiceNote && CONFIG.voiceNote.src ? CONFIG.voiceNote.src : '';
-      if (voiceSrc) {
-        voiceAudio = new Audio(voiceSrc);
-        voiceAudio.play().catch(() => {
-          showToast('শুধু তোমার জন্য ❤️');
-        });
-        voiceAudio.onended = () => {
-          isPlayingVoice = false;
-          if (card) card.classList.remove('playing');
-          playBtn.textContent = 'আবার শুনুন ▶️';
-        };
-      } else {
-        showToast('শুধু তোমার জন্য ❤️');
-      }
+      voiceAudio.play().catch(() => {
+        isPlayingVoice = false;
+        if (card) card.classList.remove('playing');
+        playBtn.textContent = 'শুনুন ▶️';
+        AudioManager.setDucked(false);
+        showToast('ভয়েস নোট চালু হতে পারেনি, আবার চেষ্টা করুন ❤️');
+      });
     } else {
       isPlayingVoice = false;
       if (card) card.classList.remove('playing');
       playBtn.textContent = 'শুনুন ▶️';
       if (voiceAudio) voiceAudio.pause();
+      AudioManager.setDucked(false);
     }
   });
 }

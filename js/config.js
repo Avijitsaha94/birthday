@@ -167,7 +167,7 @@ const CONFIG = {
   voiceNote: {
     title: "তোমার জন্য ছোট্ট একটা কথা 🎙️",
     subtitle: "পারলে হেডফোনটা কানে দিয়ে শুনো...",
-    src: "assets/audio/voice-note.mp3",
+    src: "assets/audio/voice-note.aac",
     caption: "শুধু তোমার জন্য বলা কিছু কথা 🎧❤️"
   },
 
